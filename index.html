@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17203a">
+  <title>Révision — Milieu Méditerranéen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero__content">
+      <div class="eyebrow">UE1.1 · Annales interactives</div>
+      <h1>Milieu<br>Méditerranéen</h1>
+      <p>Révise les annales, teste ta mémoire et concentre-toi sur les questions à revoir.</p>
+      <div class="hero__actions">
+        <button class="primary" type="button" data-start>Commencer la révision</button>
+        <button class="ghost" type="button" data-scroll-practice>Voir les exercices</button>
+      </div>
+    </div>
+    <div class="hero__progress" aria-label="Progression">
+      <span id="progressValue">0%</span>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <small id="progressLabel">0 carte maîtrisée</small>
+    </div>
+  </header>
+
+  <main>
+    <section class="study-guide" aria-label="Guide de révision">
+      <div>
+        <span class="guide-number">1</span>
+        <p><strong>Lis</strong><br>la question seul</p>
+      </div>
+      <div>
+        <span class="guide-number">2</span>
+        <p><strong>Réponds</strong><br>à voix haute</p>
+      </div>
+      <div>
+        <span class="guide-number">3</span>
+        <p><strong>Révèle</strong><br>la correction</p>
+      </div>
+      <div>
+        <span class="guide-number">4</span>
+        <p><strong>Évalue-toi</strong><br>pour progresser</p>
+      </div>
+    </section>
+
+    <section class="workspace" id="revision">
+      <div class="workspace__top">
+        <div>
+          <span class="section-kicker">Banque de questions</span>
+          <h2 id="listTitle">Toutes les annales</h2>
+        </div>
+        <button class="reset-button" type="button" id="resetProgress">Réinitialiser</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Rechercher une question..." autocomplete="off">
+        </label>
+        <select id="year" aria-label="Filtrer par année">
+          <option value="">Toutes les années</option>
+        </select>
+        <select id="tag" aria-label="Filtrer par thème">
+          <option value="">Tous les thèmes</option>
+        </select>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filtre d'état">
+        <button class="filter active" type="button" data-filter="all">Tout <span id="countAll">0</span></button>
+        <button class="filter" type="button" data-filter="review">À revoir <span id="countReview">0</span></button>
+        <button class="filter" type="button" data-filter="known">Maîtrisées <span id="countKnown">0</span></button>
+      </div>
+
+      <div class="view-toggle" role="tablist" aria-label="Type de contenu">
+        <button type="button" class="active" role="tab" data-view="annales">Annales</button>
+        <button type="button" role="tab" data-view="practice" id="practiceTab">Exercices <span id="countPractice">0</span></button>
+      </div>
+
+      <div id="cards" class="cards" aria-live="polite"></div>
+      <div id="empty" class="empty" hidden>
+        <strong>Aucune carte trouvée</strong>
+        <span>Modifie les filtres ou ta recherche.</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Milieu Méditerranéen</span>
+    <span>Révision interactive</span>
+  </footer>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

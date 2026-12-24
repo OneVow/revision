@@ -1,14 +1,13 @@
 (function () {
   const data = window.REVISION_DATA || { questions: [], practice: [] };
   const stateKey = 'revision_mediterranee_v2';
-  const sessionKey = 'revision_supabase_session_v1';
   const config = window.SUPABASE_CONFIG || {};
   const supabaseUrl = String(config.url || '').replace(/\/+$/, '');
   const publishableKey = String(config.publishableKey || '');
-  const adminEmail = String(config.adminEmail || '').trim().toLowerCase();
-  const supabaseConfigured = Boolean(supabaseUrl && publishableKey && adminEmail);
+  const supabaseConfigured = Boolean(supabaseUrl && publishableKey);
   let state = JSON.parse(localStorage.getItem(stateKey) || '{}');
-  let adminSession = loadSession();
+  let adminToken = null;
+  let adminUsername = '';
   let statusFilter = 'all';
   let view = 'annales';
 
@@ -37,40 +36,17 @@
     localStorage.setItem(stateKey, JSON.stringify(state));
   }
 
-  function loadSession() {
-    try {
-      const session = JSON.parse(localStorage.getItem(sessionKey) || 'null');
-      if (session && typeof session === 'object' && typeof session.refresh_token === 'string') return session;
-    } catch {
-      // Discard malformed local session data and require a fresh sign-in.
-    }
-    localStorage.removeItem(sessionKey);
-    return null;
-  }
-
-  function storeSession(session) {
-    adminSession = session;
-    localStorage.setItem(sessionKey, JSON.stringify(session));
-  }
-
   function setAdminStatus(message, isError = false) {
     adminStatus.textContent = message;
     adminStatus.classList.toggle('is-error', isError);
   }
 
-  async function supabaseRequest(path, options = {}) {
+  async function supabaseRequest(path) {
     const headers = {
       apikey: publishableKey,
-      Authorization: `Bearer ${options.accessToken || publishableKey}`
+      Authorization: `Bearer ${publishableKey}`
     };
-    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-    if (options.prefer) headers.Prefer = options.prefer;
-
-    const response = await fetch(`${supabaseUrl}/${path}`, {
-      method: options.method || 'GET',
-      headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body)
-    });
+    const response = await fetch(`${supabaseUrl}/${path}`, { headers });
     const responseText = await response.text();
     let result = null;
     if (responseText) {
@@ -87,42 +63,19 @@
     return result;
   }
 
-  function persistAuthSession(payload) {
-    const session = {
-      access_token: payload.access_token,
-      refresh_token: payload.refresh_token,
-      expires_at: Math.floor(Date.now() / 1000) + Number(payload.expires_in || 3600),
-      user: payload.user
-    };
-    storeSession(session);
-    return session;
-  }
-
-  async function refreshAdminSession() {
-    if (!adminSession || !adminSession.refresh_token) return null;
-    if (Number(adminSession.expires_at) > Math.floor(Date.now() / 1000) + 30) return adminSession;
-    const payload = await supabaseRequest('auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      body: { refresh_token: adminSession.refresh_token }
-    });
-    return persistAuthSession(payload);
-  }
-
   function isAdmin() {
-    return Boolean(adminSession && adminSession.user && String(adminSession.user.email || '').toLowerCase() === adminEmail);
+    return Boolean(adminToken);
   }
 
   function updateAdminPanel() {
     const signedInAsAdmin = isAdmin();
     adminLogin.hidden = signedInAsAdmin;
     questionForm.hidden = !signedInAsAdmin;
-    adminLogout.hidden = !adminSession;
+    adminLogout.hidden = !signedInAsAdmin;
     if (!supabaseConfigured) {
-      setAdminStatus('Configurez l’URL, la clé publique et l’adresse admin dans supabase-config.js pour activer cette fonction.', true);
-    } else if (adminSession && !signedInAsAdmin) {
-      setAdminStatus('Ce compte n’est pas autorisé comme administrateur. Déconnectez-vous puis utilisez le compte admin configuré.', true);
+      setAdminStatus('Configurez l’URL et la clé publique dans supabase-config.js pour activer cette fonction.', true);
     } else if (signedInAsAdmin) {
-      setAdminStatus(`Connecté en tant que ${adminSession.user.email}.`);
+      setAdminStatus(`Connecté en tant que ${adminUsername}.`);
     }
   }
 
@@ -278,18 +231,16 @@
     submitButton.disabled = true;
     setAdminStatus('Connexion en cours…');
     try {
-      const payload = await supabaseRequest('auth/v1/token?grant_type=password', {
-        method: 'POST',
-        body: {
-          email: formData.get('email'),
-          password: formData.get('password')
-        }
+      const payload = await adminApiRequest({
+        action: 'login',
+        username: String(formData.get('username') || '').trim(),
+        password: String(formData.get('password') || '')
       });
-      persistAuthSession(payload);
+      adminToken = payload.token;
+      adminUsername = String(formData.get('username') || '').trim();
+      adminLogin.reset();
       updateAdminPanel();
-      if (!isAdmin()) {
-        setAdminStatus('Ce compte n’est pas autorisé comme administrateur.', true);
-      }
+      setAdminStatus(`Connecté en tant que ${adminUsername}.`);
     } catch (error) {
       setAdminStatus(`Connexion impossible : ${error.message}`, true);
     } finally {
@@ -297,21 +248,11 @@
     }
   });
 
-  adminLogout.addEventListener('click', async () => {
-    try {
-      if (adminSession && adminSession.access_token) {
-        await supabaseRequest('auth/v1/logout', {
-          method: 'POST',
-          accessToken: adminSession.access_token
-        });
-      }
-      adminSession = null;
-      localStorage.removeItem(sessionKey);
-      updateAdminPanel();
-      setAdminStatus('Vous êtes déconnecté.');
-    } catch (error) {
-      setAdminStatus(`Déconnexion impossible : ${error.message}`, true);
-    }
+  adminLogout.addEventListener('click', () => {
+    adminToken = null;
+    adminUsername = '';
+    updateAdminPanel();
+    setAdminStatus('Vous êtes déconnecté.');
   });
 
   questionForm.addEventListener('submit', async event => {
@@ -324,28 +265,29 @@
     submitButton.disabled = true;
     setAdminStatus('Enregistrement de la question…');
     try {
-      const session = await refreshAdminSession();
-      if (!session) throw new Error('Session expirée. Reconnectez-vous.');
       const formData = new FormData(questionForm);
-      const rows = await supabaseRequest('rest/v1/custom_questions?select=*', {
-        method: 'POST',
-        accessToken: session.access_token,
-        prefer: 'return=representation',
-        body: {
+      const payload = await adminApiRequest({
+        action: 'add-question',
+        question: {
           year: String(formData.get('year')).trim(),
           tag: String(formData.get('tag')).trim(),
           question: String(formData.get('question')).trim(),
           answer: String(formData.get('answer')).trim(),
           visual: String(formData.get('visual') || '').trim()
         }
-      });
-      if (!Array.isArray(rows) || rows.length !== 1) throw new Error('Supabase n’a pas confirmé l’enregistrement.');
-      data.questions.push(rows[0]);
+      }, adminToken);
+      if (!payload.question || !payload.question.id) throw new Error('Supabase n’a pas confirmé l’enregistrement.');
+      data.questions.push(payload.question);
       refreshFilters();
       questionForm.reset();
       render();
       setAdminStatus('Question ajoutée et publiée pour tous les visiteurs.');
     } catch (error) {
+      if (error.status === 401) {
+        adminToken = null;
+        adminUsername = '';
+        updateAdminPanel();
+      }
       setAdminStatus(`Ajout impossible : ${error.message}`, true);
     } finally {
       submitButton.disabled = false;
@@ -360,28 +302,42 @@
       data.questions.push(...rows);
       refreshFilters();
       render();
-      if (!adminSession) setAdminStatus(`${rows.length} question${rows.length === 1 ? '' : 's'} ajoutée${rows.length === 1 ? '' : 's'} chargée${rows.length === 1 ? '' : 's'}.`);
+      if (!adminToken) setAdminStatus(`${rows.length} question${rows.length === 1 ? '' : 's'} ajoutée${rows.length === 1 ? '' : 's'} chargée${rows.length === 1 ? '' : 's'}.`);
     } catch (error) {
       setAdminStatus(`Chargement des questions ajoutées impossible : ${error.message}`, true);
     }
   }
 
-  async function restoreAdminSession() {
-    if (!adminSession || !supabaseConfigured) return;
-    try {
-      const session = await refreshAdminSession();
-      if (!session) throw new Error('Session invalide.');
-      updateAdminPanel();
-    } catch (error) {
-      adminSession = null;
-      localStorage.removeItem(sessionKey);
-      updateAdminPanel();
-      setAdminStatus(`La session admin a expiré : ${error.message}`, true);
+  async function adminApiRequest(body, token) {
+    const headers = {
+      apikey: publishableKey,
+      Authorization: `Bearer ${token || publishableKey}`,
+      'Content-Type': 'application/json'
+    };
+    const response = await fetch(`${supabaseUrl}/functions/v1/admin-api`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body)
+    });
+    const responseText = await response.text();
+    let result = null;
+    if (responseText) {
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        result = responseText;
+      }
     }
+    if (!response.ok) {
+      const message = result && (result.error || result.message);
+      const error = new Error(message || `Erreur Supabase (${response.status}).`);
+      error.status = response.status;
+      throw error;
+    }
+    return result;
   }
 
   updateAdminPanel();
   render();
   loadCustomQuestions();
-  restoreAdminSession();
 })();

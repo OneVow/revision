@@ -68,12 +68,12 @@
         <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
         <form id="adminLogin" class="admin-form">
           <label>
-            Adresse e-mail
-            <input type="email" name="email" autocomplete="username" required>
+            Identifiant
+            <input type="text" name="username" autocomplete="username" required maxlength="100">
           </label>
           <label>
             Mot de passe
-            <input type="password" name="password" autocomplete="current-password" required>
+            <input type="password" name="password" autocomplete="current-password" required maxlength="1024">
           </label>
           <button class="primary" type="submit">Se connecter</button>
         </form>

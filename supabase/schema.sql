@@ -11,7 +11,7 @@ create table if not exists public.custom_questions (
 alter table public.custom_questions enable row level security;
 
 grant select on public.custom_questions to anon, authenticated;
-grant insert on public.custom_questions to authenticated;
+revoke insert on public.custom_questions from anon, authenticated;
 
 drop policy if exists "Questions are visible to everyone" on public.custom_questions;
 create policy "Questions are visible to everyone"
@@ -21,10 +21,3 @@ create policy "Questions are visible to everyone"
   using (true);
 
 drop policy if exists "Only the configured admin can add questions" on public.custom_questions;
-create policy "Only the configured admin can add questions"
-  on public.custom_questions
-  for insert
-  to authenticated
-  with check (
-    lower(coalesce(auth.jwt() ->> 'email', '')) = lower('REMPLACER_PAR_EMAIL_ADMIN')
-  );

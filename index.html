@@ -51,8 +51,56 @@
           <span class="section-kicker">Banque de questions</span>
           <h2 id="listTitle">Toutes les annales</h2>
         </div>
-        <button class="reset-button" type="button" id="resetProgress">Réinitialiser</button>
+        <div class="workspace__actions">
+          <button class="admin-toggle" type="button" id="adminToggle" aria-expanded="false" aria-controls="adminPanel">Administration</button>
+          <button class="reset-button" type="button" id="resetProgress">Réinitialiser</button>
+        </div>
       </div>
+
+      <section class="admin-panel" id="adminPanel" hidden aria-labelledby="adminTitle">
+        <div class="admin-panel__heading">
+          <div>
+            <span class="section-kicker">Accès réservé</span>
+            <h2 id="adminTitle">Administration</h2>
+          </div>
+          <button class="reset-button" type="button" id="adminLogout" hidden>Se déconnecter</button>
+        </div>
+        <p class="admin-status" id="adminStatus" role="status" aria-live="polite"></p>
+        <form id="adminLogin" class="admin-form">
+          <label>
+            Adresse e-mail
+            <input type="email" name="email" autocomplete="username" required>
+          </label>
+          <label>
+            Mot de passe
+            <input type="password" name="password" autocomplete="current-password" required>
+          </label>
+          <button class="primary" type="submit">Se connecter</button>
+        </form>
+        <form id="questionForm" class="admin-form" hidden>
+          <label>
+            Année ou enseignant
+            <input type="text" name="year" required maxlength="120">
+          </label>
+          <label>
+            Thème
+            <input type="text" name="tag" required maxlength="120">
+          </label>
+          <label class="admin-form__wide">
+            Question
+            <textarea name="question" required rows="3" maxlength="5000"></textarea>
+          </label>
+          <label class="admin-form__wide">
+            Réponse / correction
+            <textarea name="answer" required rows="5" maxlength="10000"></textarea>
+          </label>
+          <label class="admin-form__wide">
+            Astuce visuelle (facultatif)
+            <textarea name="visual" rows="2" maxlength="2000"></textarea>
+          </label>
+          <button class="primary" type="submit">Ajouter la question</button>
+        </form>
+      </section>
 
       <div class="toolbar">
         <label class="search">
@@ -91,6 +139,7 @@
     <span>Révision interactive</span>
   </footer>
 
+  <script src="supabase-config.js"></script>
   <script src="questions.js"></script>
   <script src="app.js"></script>
 </body>

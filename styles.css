@@ -24,6 +24,7 @@ body {
 }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
+[hidden] { display: none !important; }
 
 .hero {
   min-height: 430px;
@@ -122,6 +123,20 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 24px 70px; }
 .workspace__top { display: flex; align-items: end; justify-content: space-between; margin-bottom: 18px; }
 .workspace__top h2 { margin: 4px 0 0; font-family: Georgia, serif; font-size: 38px; letter-spacing: -.03em; }
 .reset-button { border: 0; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.workspace__actions { display: flex; align-items: center; gap: 18px; }
+.admin-toggle { border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--navy); padding: 9px 14px; font-size: 13px; font-weight: 800; }
+.admin-panel { margin: 0 0 20px; padding: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.admin-panel__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-panel__heading h2 { margin: 4px 0 0; font-family: Georgia, serif; font-size: 28px; }
+.admin-status { min-height: 1.5em; margin: 12px 0; color: var(--muted); font-size: 14px; }
+.admin-status.is-error { color: #b54d43; }
+.admin-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.admin-form label { display: grid; gap: 6px; color: var(--ink); font-size: 13px; font-weight: 750; }
+.admin-form input, .admin-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white; }
+.admin-form textarea { resize: vertical; }
+.admin-form__wide { grid-column: 1 / -1; }
+.admin-form button { justify-self: start; }
+.admin-form button:disabled { opacity: .65; cursor: wait; }
 
 .toolbar {
   display: grid;
@@ -213,6 +228,10 @@ footer { max-width: 1180px; margin: 0 auto; padding: 24px; display: flex; justif
   .toolbar { grid-template-columns: 1fr; }
   .toolbar select { border-left: 0; border-top: 1px solid var(--line); }
   .workspace__top h2 { font-size: 32px; }
+  .workspace__top { align-items: flex-start; gap: 12px; flex-direction: column; }
+  .workspace__actions { width: 100%; justify-content: space-between; }
+  .admin-form { grid-template-columns: 1fr; }
+  .admin-form__wide { grid-column: auto; }
   .card { padding: 18px 16px; }
   .filters { overflow-x: auto; padding-bottom: 4px; }
   .filter { white-space: nowrap; }

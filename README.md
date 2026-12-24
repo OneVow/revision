@@ -23,26 +23,36 @@ python3 -m http.server 8000
 
 ## Ajouter des questions depuis le site avec Supabase
 
-Le panneau **Administration** permet à l’administrateur d’ajouter des questions
-enregistrées dans Supabase et visibles par tous les visiteurs.
+Le panneau **Administration** permet aux personnes disposant de l’identifiant
+et du mot de passe partagés d’ajouter des questions visibles par tous les
+visiteurs. Le mot de passe est vérifié par une Supabase Edge Function; il ne
+doit jamais être placé dans les fichiers publics du site.
 
-1. Créez un projet Supabase et ouvrez son **SQL Editor**.
-2. Copiez `supabase/schema.sql` dans le SQL Editor. Remplacez
-   `REMPLACER_PAR_EMAIL_ADMIN` par l’adresse e-mail de votre compte admin avant
-   d’exécuter le script.
-3. Dans Supabase **Authentication**, créez l’utilisateur admin avec cette même
-   adresse e-mail et un mot de passe robuste. Désactivez les inscriptions
-   publiques : seuls les comptes que vous créez dans le tableau de bord doivent
-   pouvoir se connecter.
-4. Copiez `supabase-config.js` en y renseignant l’URL du projet, sa clé publique
-   (publishable/anon) et l’adresse e-mail admin. Ces valeurs sont utilisées par
-   le site public. N’y mettez jamais la clé `service_role` ou une clé secrète.
-5. Publiez les fichiers sur GitHub Pages. Ouvrez **Administration** sur le site
-   et connectez-vous avec le compte créé dans Supabase.
+1. Dans le **SQL Editor** du projet Supabase, exécutez `supabase/schema.sql`.
+   Si l’ancien schéma avec l’adresse e-mail admin a déjà été installé, exécutez
+   de nouveau ce fichier pour retirer l’ancienne règle d’insertion directe.
+2. Déployez la fonction `supabase/functions/admin-api` avec la Supabase CLI
+   (`supabase link --project-ref <project-ref>`, puis
+   `supabase functions deploy admin-api`).
+3. Configurez les secrets de la fonction dans Supabase **Edge Functions →
+   Secrets** : `ADMIN_USERNAME` (par exemple `admin`), `ADMIN_PASSWORD` (au
+   moins 24 octets aléatoires) et `ADMIN_SESSION_SECRET` (au moins 32
+   caractères aléatoires). Ne partagez avec les collaborateurs que
+   `ADMIN_USERNAME` et `ADMIN_PASSWORD`; gardez le secret de session privé.
+   `SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` sont fournis à la fonction
+   par l’environnement Supabase.
+4. Renseignez l’URL du projet et sa clé publique (publishable/anon) dans
+   `supabase-config.js`. Ces valeurs sont utilisées par le site public. N’y
+   mettez jamais la clé `service_role` ni aucun secret.
+5. Publiez les fichiers du site sur GitHub Pages. Ouvrez **Administration**,
+   puis connectez-vous avec l’identifiant et le mot de passe configurés.
 
-Les règles RLS de `supabase/schema.sql` autorisent la lecture publique des
-questions ajoutées, mais limitent leur insertion à l’adresse admin configurée.
-La progression personnelle reste enregistrée dans le stockage local du navigateur.
+La fonction valide les données et insère les questions côté serveur. Les
+règles RLS autorisent la lecture publique mais aucune insertion directe par
+les visiteurs; seule la fonction, qui détient sa clé secrète côté serveur,
+peut ajouter une question. Les sessions admin expirent après huit heures et
+ne sont pas conservées après fermeture ou rechargement de la page. La
+progression personnelle reste enregistrée dans le stockage local du navigateur.
 
 ## Publier sur GitHub Pages
 

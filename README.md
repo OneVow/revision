@@ -50,6 +50,7 @@ ni de mot de passe sur le site.
 Dans l’onglet **Exercices**, la carte interactive apparaît en premier. Choisis un
 nom puis son emplacement sur la carte, ou glisse le nom sur la carte. L’exercice
 fonctionne aussi au toucher et peut être recommencé à tout moment.
+L’image de fond fournie est utilisée telle quelle, sans modification.
 
 ## Publier sur GitHub Pages
 

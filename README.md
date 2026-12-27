@@ -45,6 +45,12 @@ Les questions sont enregistrées dans le fichier du site et sont visibles par
 tout le monde après la publication. Il n’y a pas de formulaire d’administration
 ni de mot de passe sur le site.
 
+## Exercice de géographie
+
+Dans l’onglet **Exercices**, la carte interactive apparaît en premier. Choisis un
+nom puis son emplacement sur la carte, ou glisse le nom sur la carte. L’exercice
+fonctionne aussi au toucher et peut être recommencé à tout moment.
+
 ## Publier sur GitHub Pages
 
 Après avoir poussé les modifications sur la branche `main`, ouvrez GitHub →

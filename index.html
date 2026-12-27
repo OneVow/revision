@@ -57,34 +57,95 @@
         </div>
       </div>
 
-      <div class="toolbar">
-        <label class="search">
-          <span aria-hidden="true">⌕</span>
-          <input id="search" type="search" placeholder="Rechercher une question..." autocomplete="off">
-        </label>
-        <select id="year" aria-label="Filtrer par année">
-          <option value="">Toutes les années</option>
-        </select>
-        <select id="tag" aria-label="Filtrer par thème">
-          <option value="">Tous les thèmes</option>
-        </select>
-      </div>
-
-      <div class="filters" role="group" aria-label="Filtre d'état">
-        <button class="filter active" type="button" data-filter="all">Tout <span id="countAll">0</span></button>
-        <button class="filter" type="button" data-filter="review">À revoir <span id="countReview">0</span></button>
-        <button class="filter" type="button" data-filter="known">Maîtrisées <span id="countKnown">0</span></button>
-      </div>
-
       <div class="view-toggle" role="tablist" aria-label="Type de contenu">
         <button type="button" class="active" role="tab" data-view="annales">Annales</button>
         <button type="button" role="tab" data-view="practice" id="practiceTab">Exercices <span id="countPractice">0</span></button>
       </div>
 
-      <div id="cards" class="cards" aria-live="polite"></div>
-      <div id="empty" class="empty" hidden>
-        <strong>Aucune carte trouvée</strong>
-        <span>Modifie les filtres ou ta recherche.</span>
+      <section class="map-game" id="mapGame" hidden aria-labelledby="mapTitle">
+        <div class="map-game__heading">
+          <span class="section-kicker">Exercice 1 · Carte à replacer</span>
+          <h2 id="mapTitle">Replace les mers sur la carte</h2>
+          <p>Choisis un nom puis touche son emplacement sur la carte, ou fais-le glisser. Sur ordinateur, tu peux aussi cliquer sur un nom puis sur la carte.</p>
+        </div>
+        <div class="map-game__layout">
+          <div class="map-board-scroll">
+            <div class="map-canvas">
+            <svg class="med-map" viewBox="0 0 900 500" role="img" aria-label="Carte schématique du bassin méditerranéen, orientée vers le nord.">
+              <defs>
+                <linearGradient id="seaGradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#83b8c5"/>
+                  <stop offset="1" stop-color="#477b9b"/>
+                </linearGradient>
+                <linearGradient id="landGradient" x1="0" y1="0" x2="0.8" y2="1">
+                  <stop offset="0" stop-color="#f3dfb6"/>
+                  <stop offset="1" stop-color="#d5b982"/>
+                </linearGradient>
+                <pattern id="seaLines" width="54" height="42" patternUnits="userSpaceOnUse">
+                  <path d="M4 13c8-5 16-5 24 0s16 5 24 0M-20 34c8-5 16-5 24 0s16 5 24 0" fill="none" stroke="#d8eef0" stroke-opacity=".14" stroke-width="1.5"/>
+                </pattern>
+              </defs>
+              <rect width="900" height="500" fill="url(#seaGradient)"/>
+              <rect width="900" height="500" fill="url(#seaLines)"/>
+              <path d="M0 0h900v79l-24 8-18 17-24 5-17 15-26-2-15 12-27-1-13 14-24-5-13-17-21 3-19-13-21 3-14-18-18 5-8 20-15-5-12-24-18-5-10 15 1 21-12 12-9 23-13 4-10-16-15-5-5-15-19-6-17 9-18-8-15 11-21-1-9 16-21 10-12 18-21 9-17 18-19 4-12 17-18-1-19 13-16-6-21 13-15-3-17 18-16-1-15 18-17 7-8 19-20 10-21-1v-280z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3" stroke-linejoin="round"/>
+              <ellipse cx="835" cy="141" rx="82" ry="49" fill="url(#seaGradient)" stroke="#b89d70" stroke-width="3"/>
+              <ellipse cx="835" cy="141" rx="72" ry="40" fill="url(#seaLines)"/>
+              <path d="M0 332l38-8 41 3 35-8 43 5 35-8 38 5 37-7 41 10 36-3 36 13 39-1 27 13 38-1 26 14 38 1 27 14 36 1 31 13 39-2 33 12 42-2 33-12 35 4 39-11 27 7v137H0z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M446 125l16 7 11 18 3 25 14 20 8 28 17 23 23 18-9 9-17-13-13-25-16-14-14-18-17-15-7-23-13-18-2-24z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M538 213l20-11 24 4 17 17 17 1 17-13 18 12 13 20-8 16-16-6-17 7-18-13-17 3-10-15-22-2-13-12-16 4z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M652 184l20 3 11 15 18 4 9 19-10 10-14-12-16-2-12-14-15 1z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M492 258l31 7 11 13-15 8-26-5-11-12zM748 248l24-4 12 8-8 10-25-1z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3"/>
+              <path d="M315 142l17-5 8 11-4 22-13 14-12-8 2-17zM360 187l15-7 9 15-2 35-12 27-13-5 5-27-7-18z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3"/>
+              <path d="M707 174l37-5 31 8 26-3 31 11 20-7 48 14v57l-31 8-33-6-27 12-35-9-26 9-24-16-20 2-20-17-19 1-13-18-23-7-3-18 21-4 16-15z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M850 230l18 2 17 12 15 2v36l-33 2-22-12 5-18z" fill="url(#landGradient)" stroke="#b89d70" stroke-width="3"/>
+              <path d="M0 0h900v500H0z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5"/>
+            </svg>
+            <button class="map-target" type="button" data-location="alboran" style="left:12%;top:59%" aria-label="Emplacement 1"><span class="map-target__number">1</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="baleares" style="left:26%;top:44%" aria-label="Emplacement 2"><span class="map-target__number">2</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="ligure" style="left:43%;top:31%" aria-label="Emplacement 3"><span class="map-target__number">3</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="tyrrhenienne" style="left:45%;top:52%" aria-label="Emplacement 4"><span class="map-target__number">4</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="adriatique" style="left:59%;top:39%" aria-label="Emplacement 5"><span class="map-target__number">5</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="ionienne" style="left:61%;top:62%" aria-label="Emplacement 6"><span class="map-target__number">6</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="egee" style="left:72%;top:48%" aria-label="Emplacement 7"><span class="map-target__number">7</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="levant" style="left:84%;top:65%" aria-label="Emplacement 8"><span class="map-target__number">8</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="marmara" style="left:80%;top:32%" aria-label="Emplacement 9"><span class="map-target__number">9</span><span class="map-target__label"></span></button>
+            <button class="map-target" type="button" data-location="noire" style="left:89%;top:20%" aria-label="Emplacement 10"><span class="map-target__number">10</span><span class="map-target__label"></span></button>
+            </div>
+          </div>
+          <aside class="map-game__side">
+            <p class="map-progress" id="mapProgress" aria-live="polite">0 / 10 mers placées</p>
+            <p class="map-feedback" id="mapFeedback" role="status" aria-live="polite">Choisis un nom, puis touche un emplacement sur la carte.</p>
+            <div class="sea-bank" id="seaBank" role="group" aria-label="Noms des mers à placer"></div>
+            <button class="primary map-reset" id="resetMap" type="button">Recommencer</button>
+          </aside>
+        </div>
+      </section>
+
+      <div id="studyContent">
+        <div class="toolbar">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="Rechercher une question..." autocomplete="off">
+          </label>
+          <select id="year" aria-label="Filtrer par année">
+            <option value="">Toutes les années</option>
+          </select>
+          <select id="tag" aria-label="Filtrer par thème">
+            <option value="">Tous les thèmes</option>
+          </select>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filtre d'état">
+          <button class="filter active" type="button" data-filter="all">Tout <span id="countAll">0</span></button>
+          <button class="filter" type="button" data-filter="review">À revoir <span id="countReview">0</span></button>
+          <button class="filter" type="button" data-filter="known">Maîtrisées <span id="countKnown">0</span></button>
+        </div>
+
+        <div id="cards" class="cards" aria-live="polite"></div>
+        <div id="empty" class="empty" hidden>
+          <strong>Aucune carte trouvée</strong>
+          <span>Modifie les filtres ou ta recherche.</span>
+        </div>
       </div>
     </section>
   </main>

@@ -4,12 +4,33 @@
   let state = JSON.parse(localStorage.getItem(stateKey) || '{}');
   let statusFilter = 'all';
   let view = 'annales';
+  const mapSeas = [
+    { id: 'alboran', label: 'Mer d’Alboran' },
+    { id: 'baleares', label: 'Mer des Baléares' },
+    { id: 'ligure', label: 'Mer Ligure' },
+    { id: 'tyrrhenienne', label: 'Mer Tyrrhénienne' },
+    { id: 'adriatique', label: 'Mer Adriatique' },
+    { id: 'ionienne', label: 'Mer Ionienne' },
+    { id: 'egee', label: 'Mer Égée' },
+    { id: 'levant', label: 'Mer du Levant' },
+    { id: 'marmara', label: 'Mer de Marmara' },
+    { id: 'noire', label: 'Mer Noire' }
+  ];
+  let shuffledSeas = [];
+  let mapPlacements = {};
+  let selectedSea = null;
 
   const cards = document.getElementById('cards');
   const search = document.getElementById('search');
   const year = document.getElementById('year');
   const tag = document.getElementById('tag');
   const empty = document.getElementById('empty');
+  const studyContent = document.getElementById('studyContent');
+  const mapGame = document.getElementById('mapGame');
+  const seaBank = document.getElementById('seaBank');
+  const mapProgress = document.getElementById('mapProgress');
+  const mapFeedback = document.getElementById('mapFeedback');
+  const mapTargets = [...document.querySelectorAll('.map-target')];
 
   function escapeHtml(value) {
     return String(value)
@@ -84,11 +105,59 @@
   }
 
   function render() {
+    const isPractice = view === 'practice';
+    mapGame.hidden = !isPractice;
+    studyContent.hidden = false;
+    if (isPractice) renderMap();
     const visible = getVisibleItems();
-    cards.innerHTML = visible.map(cardTemplate).join('');
+    cards.innerHTML = visible.map((item, index) => cardTemplate(item, isPractice ? index + 1 : index)).join('');
     empty.hidden = visible.length !== 0;
     document.getElementById('listTitle').textContent = view === 'annales' ? 'Toutes les annales' : 'Exercices d’entraînement';
     updateStats();
+  }
+
+  function renderMap() {
+    const placedSeas = Object.values(mapPlacements);
+    seaBank.innerHTML = shuffledSeas
+      .filter(sea => !placedSeas.includes(sea.id))
+      .map(sea => `<button class="sea-chip ${selectedSea === sea.id ? 'is-selected' : ''}" type="button" draggable="true" data-sea="${sea.id}" aria-pressed="${selectedSea === sea.id}">${sea.label}</button>`)
+      .join('');
+
+    mapTargets.forEach(target => {
+      const seaId = mapPlacements[target.dataset.location];
+      const sea = mapSeas.find(item => item.id === seaId);
+      const number = target.querySelector('.map-target__number');
+      const label = target.querySelector('.map-target__label');
+      target.classList.toggle('is-placed', Boolean(sea));
+      number.hidden = Boolean(sea);
+      label.textContent = sea ? sea.label : '';
+      target.setAttribute('aria-label', sea ? `${target.getAttribute('aria-label').split(',')[0]}, ${sea.label}` : `Emplacement ${number.textContent}`);
+    });
+
+    mapProgress.textContent = `${placedSeas.length} / ${mapSeas.length} mers placées`;
+  }
+
+  function shuffleMapSeas() {
+    shuffledSeas = [...mapSeas];
+    for (let index = shuffledSeas.length - 1; index > 0; index--) {
+      const otherIndex = Math.floor(Math.random() * (index + 1));
+      [shuffledSeas[index], shuffledSeas[otherIndex]] = [shuffledSeas[otherIndex], shuffledSeas[index]];
+    }
+  }
+
+  function placeSea(location, seaId) {
+    if (seaId !== location) {
+      mapFeedback.textContent = 'Ce n’est pas le bon emplacement. Réessaie.';
+      return;
+    }
+
+    mapPlacements[location] = seaId;
+    selectedSea = null;
+    const count = Object.keys(mapPlacements).length;
+    mapFeedback.textContent = count === mapSeas.length
+      ? 'Bravo ! Tu as replacé toutes les mers.'
+      : `Bien placé ! ${count} sur ${mapSeas.length}. Choisis le nom suivant.`;
+    renderMap();
   }
 
   function updateStats() {
@@ -99,7 +168,7 @@
     document.getElementById('countAll').textContent = total;
     document.getElementById('countReview').textContent = review;
     document.getElementById('countKnown').textContent = known;
-    document.getElementById('countPractice').textContent = data.practice.length;
+    document.getElementById('countPractice').textContent = data.practice.length + 1;
     document.getElementById('progressValue').textContent = `${percent}%`;
     document.getElementById('progressBar').style.width = `${percent}%`;
     document.getElementById('progressLabel').textContent = `${known} carte${known > 1 ? 's' : ''} maîtrisée${known > 1 ? 's' : ''}`;
@@ -159,5 +228,61 @@
     }
   });
 
+  seaBank.addEventListener('click', event => {
+    const chip = event.target.closest('[data-sea]');
+    if (!chip) return;
+    selectedSea = selectedSea === chip.dataset.sea ? null : chip.dataset.sea;
+    mapFeedback.textContent = selectedSea
+      ? 'Nom sélectionné. Touche son emplacement sur la carte.'
+      : 'Sélection annulée.';
+    renderMap();
+  });
+
+  seaBank.addEventListener('dragstart', event => {
+    const chip = event.target.closest('[data-sea]');
+    if (!chip) return;
+    event.dataTransfer.setData('text/plain', chip.dataset.sea);
+    event.dataTransfer.effectAllowed = 'move';
+  });
+
+  mapTargets.forEach(target => {
+    target.addEventListener('click', () => {
+      const location = target.dataset.location;
+      if (mapPlacements[location]) {
+        selectedSea = mapPlacements[location];
+        delete mapPlacements[location];
+        mapFeedback.textContent = 'Nom replacé dans la liste. Choisis un emplacement.';
+        renderMap();
+        return;
+      }
+      if (!selectedSea) {
+        mapFeedback.textContent = 'Choisis d’abord un nom dans la liste.';
+        return;
+      }
+      placeSea(location, selectedSea);
+    });
+
+    target.addEventListener('dragover', event => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+    });
+
+    target.addEventListener('drop', event => {
+      event.preventDefault();
+      const seaId = event.dataTransfer.getData('text/plain');
+      if (seaId && shuffledSeas.some(sea => sea.id === seaId)) placeSea(target.dataset.location, seaId);
+    });
+  });
+
+  document.getElementById('resetMap').addEventListener('click', () => {
+    mapPlacements = {};
+    selectedSea = null;
+    shuffleMapSeas();
+    mapFeedback.textContent = 'Nouvelle partie ! Choisis un nom, puis son emplacement.';
+    renderMap();
+  });
+
+  shuffleMapSeas();
+  renderMap();
   render();
 })();

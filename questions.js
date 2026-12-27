@@ -201,12 +201,6 @@ window.REVISION_DATA = {
       "tag": "Créée dans le style des annales"
     },
     {
-      "question": "À partir d’un schéma muet de la Méditerranée, placez Gibraltar, mer d’Alboran, Dardanelles, mer Noire et Canal de Suez, puis indiquez un flux entrant et un flux sortant.",
-      "answer": "Réponse attendue sous forme graphique : Gibraltar à l’ouest ; Alboran juste à l’est ; Dardanelles au nord-est de la mer Égée ; mer Noire au-delà de Marmara/Bosphore ; Suez au sud-est. Ajouter les flèches d’échanges.",
-      "year": "Entraînement",
-      "tag": "Créée dans le style des annales"
-    },
-    {
       "question": "Comparez en 8 lignes les caractéristiques topographiques, hydrologiques et biologiques qui rendent la Méditerranée particulière.",
       "answer": "Structure parfaite : 3 rubriques. Topographique = grande mer semi-fermée, plateau continental étroit. Hydrologique = faible amplitude des marées, bilan déficitaire, circulation cyclonique, salinité et oxygénation élevées. Biologique = peuplement relativement récent/atlantique, fort endémisme, faible productivité, forte biodiversité, biogéographie tempérée proche des tropiques.",
       "year": "Entraînement",
